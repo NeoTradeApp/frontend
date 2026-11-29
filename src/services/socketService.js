@@ -1,9 +1,10 @@
-import { store, setSockeStatus } from "@redux";
+import { store, setSockeStatus, setLatency } from "@redux";
 import { WEB_SOCKET } from "@constants";
 
 const URL = process.env.REACT_APP_BACKEND_SOCKET_URL;
 
-const RECONNECT_INTERVAL = 5000;
+const RECONNECT_INTERVAL = 2_000;
+const HEALTHCHECK_INTERVAL = 15_000;
 
 function SocketService() {
   this.socket = null;
@@ -22,12 +23,15 @@ function SocketService() {
 
       this.socket.onopen = () => {
         console.log("WebSocket connected");
+        this.socket.isAlive = true;
         this.setStatus(WEB_SOCKET.STATUS.ONLINE);
       };
 
       this.socket.onmessage = (event) => {
         try {
           const { type, data } = JSON.parse(event.data);
+          if (type === "pong") return this.handlePong(data);
+
           notifySubscribers(type, data);
         } catch (error) {
           console.error(error);
@@ -39,9 +43,7 @@ function SocketService() {
         this.socket = null;
         this.setStatus(WEB_SOCKET.STATUS.OFFLINE);
 
-        if (this.shouldReconnect) {
-          setTimeout(() => this.reconnect(), RECONNECT_INTERVAL);
-        }
+        this.reconnect();
       };
 
       this.socket.onerror = (error) => {
@@ -58,6 +60,7 @@ function SocketService() {
       this.socket.close();
       this.socket = null;
       this.shouldReconnect = false;
+      this.healthCheck && clearInterval(this.healthCheck);
     }
   };
 
@@ -95,8 +98,11 @@ function SocketService() {
   this.reconnect = () => {
     if (!this.shouldReconnect) return;
 
-    this.setStatus(WEB_SOCKET.STATUS.CONNECTING);
-    setTimeout(() => this.connect(), 2000);
+    this.socket?.close();
+    setTimeout(() => {
+      this.setStatus(WEB_SOCKET.STATUS.CONNECTING);
+      setTimeout(() => this.connect(), RECONNECT_INTERVAL);
+    }, RECONNECT_INTERVAL);
   };
 
   this.setStatus = (status) => {
@@ -110,15 +116,36 @@ function SocketService() {
       !this.isOpen()
     ) {
       console.log("Browser active. Checking WebSocket...");
-      this.connect();
+      this.reconnect();
     }
   };
 
   this.handleOnline = () => {
     if (this.shouldReconnect && !this.isOpen()) {
-      this.connect();
+      this.reconnect();
     }
   };
+
+  this.ping = () => this.sendMessage("ping", { pingTime: performance.now() });
+  this.handlePong = (data) => {
+    if (this.socket) this.socket.isAlive = true;
+
+    const latency = data?.pingTime && Number(performance.now() - data?.pingTime);
+    store.dispatch(setLatency(latency));
+  };
+
+  this.healthCheck = setInterval(() => {
+    if (!this.socket?.isAlive) {
+      console.warn("WebSocket health check failed");
+
+      this.reconnect();
+      store.dispatch(setLatency(null));
+      store.dispatch(setSockeStatus(WEB_SOCKET.STATUS.OFFLINE));
+    }
+
+    if (this.socket) this.socket.isAlive = false;
+    this.ping();
+  }, HEALTHCHECK_INTERVAL);
 
   document.addEventListener("visibilitychange", this.handleVisibilityChange);
   window.addEventListener("online", this.handleOnline);
