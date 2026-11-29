@@ -60,7 +60,7 @@ function TabHeading(props) {
         </Stack>
       </Grid>
       <Grid item size={1}>
-        <MoreOptionsMenu />
+        {/* <MoreOptionsMenu /> */}
       </Grid>
     </Grid>
   )

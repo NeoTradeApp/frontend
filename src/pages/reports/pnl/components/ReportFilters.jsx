@@ -1,7 +1,6 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import moment from "moment";
 import {
-  Box,
   MenuItem,
   Paper,
   TextField,
@@ -96,7 +95,7 @@ const ReportFilters = (props, ref) => {
 
         {/* Strategy Select */}
         <Select
-          value={filter.strategyId}
+          value={filter.strategyId || ""}
           label="Strategy"
           onChange={(e) =>
             updateFilter({ strategyId: e.target.value })
@@ -178,7 +177,6 @@ const ReportFilters = (props, ref) => {
         />
         <LoadingButton
           loading={loading}
-          loadingPosition="start"
           variant="contained"
           sx={{
             minWidth: 100,
