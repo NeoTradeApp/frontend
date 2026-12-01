@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import moment from "moment";
 import { LineChart } from "@mui/x-charts/LineChart";
 import {
@@ -17,33 +17,38 @@ import {
 import { toNumber } from "@utils";
 
 export default function PnlGraph(props) {
-  const { metrics, includeDrawdowns = false } = props;
-  const [includeBrokerage, setIncludeBrokerage] = useState(true);
-  const [includeTaxes, setIncludeTaxes] = useState(true);
+  const {
+    metrics,
+    includeDrawdowns = false,
+    includeBrokerage = true,
+    includeTaxes = true
+  } = props;
 
   let cumulativePnL = 0;
 
-  const dataset = [...(metrics?.positions || [])]
-    .sort((a, b) => new Date(a.exitTime) - new Date(b.exitTime))
-    .map((p) => {
-      cumulativePnL += toNumber(p.pnl);
+  const dataset = useMemo(() => {
+    return [...(metrics?.positions || [])]
+      .sort((a, b) => new Date(a.exitTime) - new Date(b.exitTime))
+      .map((p) => {
+        cumulativePnL += toNumber(p.pnl);
 
-      const charges = (p?.orders || []).reduce(
-        (sum, order) =>
-          sum +
-          (includeTaxes ? toNumber(order.taxes) : 0) +
-          (includeBrokerage ? toNumber(order.brokerage) : 0),
-        0
-      );
+        const charges = (p?.orders || []).reduce(
+          (sum, order) =>
+            sum +
+            (includeTaxes ? toNumber(order.taxes) : 0) +
+            (includeBrokerage ? toNumber(order.brokerage) : 0),
+          0
+        );
 
-      cumulativePnL -= charges;
+        cumulativePnL -= charges;
 
-      return {
-        date: moment(p.exitTime),
-        cumulativePnL,
-        zeroRef: 0,
-      };
-    });
+        return {
+          date: moment(p.exitTime),
+          cumulativePnL,
+          zeroRef: 0,
+        };
+      });
+  }, [metrics, includeBrokerage, includeTaxes]);
 
   // Calculate drawdowns using dataset objects
   const calculateDrawdowns = (data) => {
@@ -142,28 +147,6 @@ export default function PnlGraph(props) {
 
   return (
     <Box sx={{ position: "relative", width: "100%" }}>
-      <FormControlLabel
-        sx={{ position: "absolute", left: "10rem", zIndex: 1 }}
-        control={
-          <Checkbox
-            checked={includeBrokerage}
-            onChange={(event) => setIncludeBrokerage(event.target.checked)}
-          />
-        }
-        label="Include Brokerage"
-      />
-
-      <FormControlLabel
-        sx={{ position: "absolute", left: "10rem", top: "2rem", zIndex: 1 }}
-        control={
-          <Checkbox
-            checked={includeTaxes}
-            onChange={(event) => setIncludeTaxes(event.target.checked)}
-          />
-        }
-        label="Include Taxes"
-      />
-
       <LineChart
         dataset={chartDataset}
         hideLegend
@@ -201,11 +184,6 @@ export default function PnlGraph(props) {
           },
           ...drawdownSeries,
         ]}
-        // slotProps={{
-        //   tooltip: {
-        //     trigger: "item",
-        //   },
-        // }}
         height={300}
       />
 
@@ -274,11 +252,6 @@ export default function PnlGraph(props) {
                       {dd.recovered
                         ? dd.recoveryDateTime.format("DD/MM/YY HH:mm")
                         : "Unrecovered"}
-                      {/* {dd.recovered && (
-                        <Typography variant="caption" display="block">
-                          Index: {dd.recoveryIndex}
-                        </Typography>
-                      )} */}
                     </TableCell>
                   </TableRow>
                 ))}

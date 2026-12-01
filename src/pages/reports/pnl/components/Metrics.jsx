@@ -4,6 +4,8 @@ import {
   Card,
   CardContent,
   Grid2 as Grid,
+  FormControlLabel,
+  Checkbox,
 } from "@mui/material";
 import { Typography, PnL, PnlGraph, WinProbability } from "@components";
 import { toNumber } from "@utils";
@@ -11,6 +13,8 @@ import { toNumber } from "@utils";
 function Metrics(props) {
   const { dayWisePnl } = props;
   const [metrics, setMetrics] = useState({});
+  const [includeBrokerage, setIncludeBrokerage] = useState(true);
+  const [includeTaxes, setIncludeTaxes] = useState(true);
 
   const allPositions = useMemo(() =>
     dayWisePnl.reduce((acc, day) => {
@@ -31,18 +35,6 @@ function Metrics(props) {
 
     return realisedPnl;
   };
-
-  const calculateCharges = (positions) =>
-    positions.reduce((totalCharges, position) => {
-      totalCharges += (position?.orders || []).reduce((charges, order) => {
-        const { brokerage, taxes } = order;
-        charges += brokerage + taxes;
-
-        return charges;
-      }, 0);
-
-      return totalCharges;
-    }, 0);
 
   const calculateBrokerageAndTaxes = (positions) => {
     const accumulateCharges = (charges, entity) => {
@@ -129,7 +121,11 @@ function Metrics(props) {
                   <PnL label="Realised P&L" value={metrics.realisedPnl} />
                 </Box>
                 <Box sx={{ padding: "0.5rem 0" }}>
-                  <PnL label="Net Realised P&L" value={metrics.realisedPnl - metrics.charges} />
+                  <PnL label="Net Realised P&L" value={
+                    metrics.realisedPnl -
+                    (includeBrokerage ? metrics.brokerage : 0) -
+                    (includeTaxes ? metrics.taxes : 0)
+                  } />
                 </Box>
                 <Box sx={{ padding: "0.5rem 0" }}>
                   <Typography variant="subtitle2" component="span"> Total Trades </Typography>
@@ -145,13 +141,33 @@ function Metrics(props) {
 
               <Grid item size={3}>
                 <PnL label="Charges" value={-metrics.charges} />
-                <PnL label="Brokerage" value={-metrics.brokerage} variant={"caption"} />
-                <PnL label="Taxes" value={-metrics.taxes} variant={"caption"} />
+
+                <PnL label={
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={includeBrokerage}
+                        onChange={(event) => setIncludeBrokerage(event.target.checked)}
+                      />
+                    }
+                    label="Brokerage"
+                  />
+                } value={-metrics.brokerage} variant={"caption"} />
+
+                <PnL label={
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={includeTaxes}
+                        onChange={(event) => setIncludeTaxes(event.target.checked)}
+                      />
+                    }
+                    label="Taxes"
+                  />
+                } value={-metrics.taxes} variant={"caption"} />
               </Grid>
-              {/*
-              <Grid item size={4}>
-                <PnL label="Net Realised P&L" value={metrics.realisedPnl - metrics.charges} />
-              </Grid> */}
 
               <Grid item size={4}>
                 <Box sx={{ padding: "0.5rem 0" }}>
@@ -172,7 +188,12 @@ function Metrics(props) {
         </Grid>
         <Grid container spacing={2}>
           <Grid item size={12}>
-            <PnlGraph metrics={metrics} includeDrawdowns={true} />
+            <PnlGraph
+              metrics={metrics}
+              includeDrawdowns={true}
+              includeBrokerage={includeBrokerage}
+              includeTaxes={includeTaxes}
+            />
           </Grid>
         </Grid>
       </CardContent>
