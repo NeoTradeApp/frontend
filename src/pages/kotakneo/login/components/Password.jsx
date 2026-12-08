@@ -4,7 +4,7 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { FormControlInput } from "@components";
 
 function Password(props) {
-  const { value, onChange: emitChange, label, placeholder, onKeyDown: emitKeyDown } = props;
+  const { value, onChange: emitChange, label, placeholder, onKeyDown: emitKeyDown, slotProps } = props;
   const [password, setPassword] = useState(value);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -15,12 +15,8 @@ function Password(props) {
     emitChange && emitChange(targetValue);
   };
 
-  const handleMouseDown = () => {
-    setShowPassword(true);
-  };
-
-  const handleMouseUp = () => {
-    setShowPassword(false);
+  const handleTogglePassword = () => {
+    setShowPassword((prev) => !prev);
   };
 
   return (
@@ -31,8 +27,7 @@ function Password(props) {
       endAdornment={
         <InputAdornment position="end">
           <IconButton
-            onMouseDown={handleMouseDown}
-            onMouseUp={handleMouseUp}
+            onClick={handleTogglePassword}
             edge="end"
           >
             {showPassword ? <VisibilityOff /> : <Visibility />}
@@ -44,6 +39,7 @@ function Password(props) {
       value={password}
       onKeyDown={emitKeyDown}
       onChange={handleChange}
+      slotProps={slotProps}
     />
   );
 }

@@ -14,7 +14,10 @@ function SocketService() {
 
   this.connect = () => {
     // if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-    if (this.isOpen()) return;
+    if (this.isOpen()) {
+      this.setStatus(WEB_SOCKET.STATUS.ONLINE);
+      return;
+    }
 
     this.shouldReconnect = true;
 

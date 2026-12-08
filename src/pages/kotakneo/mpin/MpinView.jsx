@@ -62,7 +62,15 @@ function MpinView(props) {
           value={mpin}
           onChange={handleChange}
           length={OTP_LENGTH}
-          TextFieldsProps={{ type: "password" }}
+          TextFieldsProps={{
+            type: "password",
+            slotProps: {
+              htmlInput: {
+                inputMode: 'numeric',
+                pattern: '[0-9]*',
+              },
+            },
+          }}
           validateChar={(text) => !isNaN(Number(text))}
           onComplete={handleOtpComplete}
           autoFocus={true}

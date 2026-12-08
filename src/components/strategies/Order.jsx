@@ -80,16 +80,16 @@ function Order(props) {
           <PnL label="P&L" value={getPnL(entryOrder, exitOrder)} disabled={isOrderClosed} />
         </Grid>
 
-        <Grid item size={{ md: 3.5, xs: 6 }}>
+        <Grid item size={{ md: 3.5, xs: 7 }}>
           {renderAmount("Entry price", entryOrder.price)}
           {
             exitOrder?.price
               ? renderAmount("Exit price", exitOrder?.price)
-              : renderAmount("LTP", currentCandle?.close)
+              : renderAmount("Current price", currentCandle?.close)
           }
         </Grid>
 
-        <Grid item size={{ md: 2.5, xs: 6 }}>
+        <Grid item size={{ md: 2.5, xs: 5 }}>
           {renderAmount("Qty", entryOrder.quantity)}
           {renderAmount("Charges", formattedAmount(getTotalCharges(entryOrder) + getTotalCharges(exitOrder)))}
         </Grid>

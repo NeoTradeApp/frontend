@@ -107,6 +107,12 @@ function Login(props) {
           value={formData.totp}
           onKeyDown={submitOnEnterKey}
           onChange={(value) => handleChange({ totp: value })}
+          slotProps={{
+            input: {
+              inputMode: 'numeric',
+              pattern: '[0-9]*',
+            },
+          }}
         />
       </CardContent>
 

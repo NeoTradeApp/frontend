@@ -102,7 +102,7 @@ function Position(props) {
       <AccordionSummary aria-controls={`${positionId}-content`} id={`${positionId}-header`}>
         <Box sx={{ flexGrow: 1, marginLeft: "2rem" }}>
           <Box sx={{ p: 2 }}>
-            <Grid container spacing={2}>
+            <Grid container spacing={1}>
               <Grid item size={{ md: 5, xs: 12 }}>
                 <Typography variant="subtitle1" component="span" disabled={isPositionClosed}> {position.name} </Typography>
                 {formatStatus(position.status)}
@@ -121,7 +121,7 @@ function Position(props) {
           <Divider />
 
           <Box sx={{ p: 2 }}>
-            <Grid container spacing={2}>
+            <Grid container spacing={0}>
               <Grid item size={{ md: 3.1, xs: 6 }}>
                 <PnL label="Realised P&L" value={isPositionClosed ? position.pnl : 0} disabled={isPositionClosed} />
               </Grid>
