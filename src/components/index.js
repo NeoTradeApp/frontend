@@ -8,4 +8,5 @@ export { default as Typography } from "./Typography";
 export { default as PnlGraph } from "./PnlGraph";
 export { default as WinProbability } from "./WinProbability";
 export { default as ModalDialog } from "./ModalDialog";
+export { default as SignalStrength } from "./SignalStrength";
 export * from "./strategies";

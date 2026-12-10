@@ -1,5 +1,3 @@
-
-import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 import { Chip, Stack, Typography } from "@mui/material";
@@ -12,10 +10,13 @@ import {
 
 import { WEB_SOCKET } from "@constants";
 
+import { SignalStrength } from "@components";
+
 function NetworkStatus() {
   const status = useSelector((state) => state.network.socketStatus);
   const latency = useSelector((state) => state.network.latency);
 
+  const SIGNAL_STRENGTH_MAX_BARS = 6;
   const NETWORK_STATUS_CONFIG = {
     [WEB_SOCKET.STATUS.ONLINE]: {
       label: "Online",
@@ -42,41 +43,60 @@ function NetworkStatus() {
   const statusStyle = NETWORK_STATUS_CONFIG[status] || NETWORK_STATUS_CONFIG.default;
   const Icon = statusStyle.icon;
 
+  const getSignalStrength = (percent) => Math.floor((percent * SIGNAL_STRENGTH_MAX_BARS) / 100)
+  const LATENCY_THRESHOLDS = {
+    EXCELLENT: {
+      value: 100,
+      color: "success",
+      signalStrength: getSignalStrength(100),
+    },
+    GOOD: {
+      value: 200,
+      color: "success",
+      signalStrength: getSignalStrength(90),
+    },
+    WARNING: {
+      value: 350,
+      color: "warning",
+      signalStrength: getSignalStrength(50),
+    },
+    CRITICAL: {
+      value: 500,
+      color: "error",
+      signalStrength: getSignalStrength(30),
+    },
+  };
+
+  const getLatencyStatus = (latency) => {
+    if (latency <= LATENCY_THRESHOLDS.EXCELLENT.value) return LATENCY_THRESHOLDS.EXCELLENT;
+    if (latency <= LATENCY_THRESHOLDS.GOOD.value) return LATENCY_THRESHOLDS.GOOD;
+    if (latency <= LATENCY_THRESHOLDS.WARNING.value) return LATENCY_THRESHOLDS.WARNING;
+    if (latency <= LATENCY_THRESHOLDS.CRITICAL.value) return LATENCY_THRESHOLDS.CRITICAL;
+    return LATENCY_THRESHOLDS.CRITICAL;
+  };
+
+  const renderSignelStrengh = () => {
+    let signalStrength = 0;
+    if (!latency || status !== WEB_SOCKET.STATUS.ONLINE) {
+      signalStrength = 0;
+    } else {
+      const latencyStatus = getLatencyStatus(latency);
+      signalStrength = latencyStatus.signalStrength;
+    }
+
+    return (
+      <SignalStrength strength={signalStrength} maxBars={SIGNAL_STRENGTH_MAX_BARS} />
+    );
+  };
+
   const renderLatency = () => {
     if (!latency || status !== WEB_SOCKET.STATUS.ONLINE) return "";
-
-    const LATENCY_THRESHOLDS = {
-      EXCELLENT: {
-        value: 100,
-        color: "success",
-      },
-      GOOD: {
-        value: 200,
-        color: "success",
-      },
-      WARNING: {
-        value: 350,
-        color: "warning",
-      },
-      CRITICAL: {
-        value: 500,
-        color: "error",
-      },
-    }
-
-    function getLatencyStatus(latency) {
-      if (latency <= LATENCY_THRESHOLDS.EXCELLENT.value) return LATENCY_THRESHOLDS.EXCELLENT;
-      if (latency <= LATENCY_THRESHOLDS.GOOD.value) return LATENCY_THRESHOLDS.GOOD;
-      if (latency <= LATENCY_THRESHOLDS.WARNING.value) return LATENCY_THRESHOLDS.WARNING;
-      if (latency <= LATENCY_THRESHOLDS.CRITICAL.value) return LATENCY_THRESHOLDS.CRITICAL;
-      return LATENCY_THRESHOLDS.CRITICAL;
-    }
 
     const latencyStatus = getLatencyStatus(latency);
 
     return (
       <Typography color={latencyStatus.color} variant="caption">
-        {`Latency: ${latency.toFixed(2)} ms`}
+        {`Ping: ${latency.toFixed(0)} ms`}
       </Typography>
     )
   }
@@ -88,19 +108,23 @@ function NetworkStatus() {
         variant="outlined"
         color={statusStyle.color}
         icon={
-          <Icon
-            sx={{
-              fontSize: "17px !important",
-              ...(status === "connecting" && {
-                animation: "spin 1.2s linear infinite",
-                "@keyframes spin": {
-                  "100%": {
-                    transform: "rotate(360deg)",
-                  },
-                },
-              }),
-            }}
-          />
+          status === WEB_SOCKET.STATUS.ONLINE
+            ? renderSignelStrengh()
+            : (
+              <Icon
+                sx={{
+                  fontSize: "17px !important",
+                  ...(status === "connecting" && {
+                    animation: "spin 1.2s linear infinite",
+                    "@keyframes spin": {
+                      "100%": {
+                        transform: "rotate(360deg)",
+                      },
+                    },
+                  }),
+                }}
+              />
+            )
         }
         label={statusStyle.label}
         sx={{
@@ -111,9 +135,12 @@ function NetworkStatus() {
             px: 1,
             fontSize: 12,
           },
+          padding: "15px 0"
         }}
       />
-      {renderLatency()}
+      <Stack direction="row" alignItems="left" padding={"0 15px"}>
+        {renderLatency()}
+      </Stack>
     </Stack>
   );
 }

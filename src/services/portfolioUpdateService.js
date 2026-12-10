@@ -32,11 +32,11 @@ export const subscribePositionUpdate = () => {
 
   const dispatchPositions = debounceWithBurst((positions) => {
     store.dispatch(updatePosition(positions))
-  }, 1000);
+  }, 500);
 
   const dispatchOrders = debounceWithBurst((orders) => {
     store.dispatch(updateOrder(orders))
-  }, 1000);
+  }, 500);
 
   const unsubscribePositionUpdate = socketService.subscribe(
     WEB_SOCKET.MESSAGE_TYPE.POSITION.UPDATE("([\\w-_]+)", "([\\w-_]+)"),
