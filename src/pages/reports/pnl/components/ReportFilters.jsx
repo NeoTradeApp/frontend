@@ -14,7 +14,6 @@ import {
   DatePicker,
 } from "@mui/x-date-pickers";
 import { getStrategies } from "@api";
-import { titleize } from "@utils";
 
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
 
@@ -109,7 +108,7 @@ const ReportFilters = (props, ref) => {
               key={strategy.id}
               value={strategy.id}
             >
-              {titleize(strategy.strategyName)}
+              {strategy.strategyName}
             </MenuItem>
           ))}
         </Select>

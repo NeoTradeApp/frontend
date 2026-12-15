@@ -6,7 +6,7 @@ import { TabView, PnL, Position } from "@components";
 import PnlHeatMap from "./components/PnlHeatMap";
 import Metrics from "./components/Metrics";
 import ReportFilters from "./components/ReportFilters";
-import { selectKeys, titleize } from "@utils"
+import { selectKeys } from "@utils"
 
 function PnlReportsView() {
   const [selectedDay, setSelectedDay] = useState(null);
@@ -46,7 +46,7 @@ function PnlReportsView() {
       <>
         <Stack direction="row" spacing={0.55} alignItems="left">
           <Typography variant="span">
-            {titleize(day?.strategyName)}
+            {day?.strategyName}
           </Typography>
           <Chip label={positions.length} variant={"outlined"} color="info" size="small" />
         </Stack>

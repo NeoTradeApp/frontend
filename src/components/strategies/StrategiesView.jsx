@@ -2,9 +2,8 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Grid2 as Grid, Typography, Stack, Chip } from "@mui/material";
 import { TabView, PnL } from "@components";
-import { titleize } from "@utils";
 import PositionPanel from "./PositionPanel";
-import MoreOptionsMenu from "./MoreOptionsMenu";
+import StrategyOptions from "./StrategyOptions";
 
 function TabHeading(props) {
   const { strategy } = props;
@@ -29,7 +28,7 @@ function TabHeading(props) {
       <Grid item size={11}>
         <Stack direction="row" spacing={0.55} alignItems="left">
           <Typography variant="span">
-            {titleize(strategy.strategyName)}
+            {strategy.strategyName}
           </Typography>
           <Chip
             label={positions.length}
@@ -60,7 +59,7 @@ function TabHeading(props) {
         </Stack>
       </Grid>
       <Grid item size={1}>
-        {/* <MoreOptionsMenu /> */}
+        <StrategyOptions />
       </Grid>
     </Grid>
   )

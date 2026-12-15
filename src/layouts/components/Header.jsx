@@ -42,7 +42,7 @@ function Header(props) {
   const { open } = props;
 
   return (
-    <AppBar open={open}>
+    <AppBar open={open} className="mui-fixed" sx={{ paddingRight: "0 !important" }}>
       <Toolbar
         sx={{
           minHeight: {
