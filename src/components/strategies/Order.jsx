@@ -26,12 +26,9 @@ function Order(props) {
 
   const isOrderClosed = !!exitOrder?.price;
 
-  const renderAmount = (label, value) => {
-    const parsedValue = parseFloat(value) || 0;
-    return (
-      <Typography variant="subtitle2" component="div" sx={{ padding: "0.1rem" }} disabled={isOrderClosed} > {label}: {parsedValue} </Typography>
-    );
-  }
+  const renderAmount = (label, value) => (
+    <Typography variant="subtitle2" component="div" sx={{ padding: "0.1rem" }} disabled={isOrderClosed} > {label}: {value} </Typography>
+  );
 
   const formatDate = (date) =>
     date ? moment(date).format("MMM DD, YYYY") : "--";
@@ -59,6 +56,8 @@ function Order(props) {
     return formatDate(expiry);
   };
 
+  const renderSoftPrice = (softPrice) => softPrice ? `(${formattedAmount(softPrice)})` : "";
+
   return (
     <>
       <Grid container spacing={2} sx={{ padding: "1rem" }}>
@@ -81,11 +80,11 @@ function Order(props) {
         </Grid>
 
         <Grid item size={{ md: 3.5, xs: 7 }}>
-          {renderAmount("Entry price", entryOrder.price)}
+          {renderAmount("Entry price", `${formattedAmount(entryOrder.price)} ${renderSoftPrice(entryOrder.softPrice)}`)}
           {
             exitOrder?.price
-              ? renderAmount("Exit price", exitOrder?.price)
-              : renderAmount("Current price", currentCandle?.close)
+              ? renderAmount("Exit price", formattedAmount(exitOrder?.price))
+              : renderAmount("Current price", formattedAmount(currentCandle?.close))
           }
         </Grid>
 
